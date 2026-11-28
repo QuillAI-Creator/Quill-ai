@@ -1,0 +1,10 @@
+{
+  "name": "Quill AI",
+  "short_name": "Quill AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f2e8",
+  "theme_color": "#f7f2e8",
+  "description": "Your AI assistant for writing, learning, and ideas.",
+  "icons": []
+}

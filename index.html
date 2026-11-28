@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e8">
+<title>Quill AI — Your ideas, intelligently.</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{--paper:#f7f2e8;--ink:#211c18;--muted:#81776d;--rust:#b94b2e;--line:#e5dccd;--panel:#fffdf8;--soft:#efe5d5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,Arial,sans-serif}
+header{max-width:1120px;margin:auto;padding:24px 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:700 22px Georgia,serif;letter-spacing:.24em;color:var(--rust)}.tag{font-size:12px;color:var(--muted);letter-spacing:.12em}
+main{max-width:1120px;margin:30px auto;padding:0 22px 60px}.hero{margin:30px 0 26px}.eyebrow{color:var(--rust);letter-spacing:.28em;font-size:12px;font-weight:700}
+h1{font:500 clamp(42px,7vw,76px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:18px 0}.italic{font-style:italic;color:var(--rust)}.sub{color:var(--muted);font-size:18px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:30px 0 18px}.tab,button,select{font:inherit}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:30px;padding:10px 17px;cursor:pointer}.tab.active{background:var(--rust);border-color:var(--rust);color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;min-height:300px;box-shadow:0 8px 28px #4d32100a}
+.label{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-bottom:12px}
+textarea{width:100%;min-height:210px;border:0;outline:0;resize:vertical;background:transparent;color:var(--ink);font:17px/1.6 inherit}#result{white-space:pre-wrap;overflow-wrap:anywhere;color:#51473e;min-height:210px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--rust);color:white;border:0;border-radius:28px;padding:12px 20px;cursor:pointer;font-weight:650}.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:10px 16px;cursor:pointer}
+select{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:10px 14px;color:var(--ink)}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.chatbox{margin-top:18px}.messages{height:340px;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:15px;background:#fffaf1}
+.msg{max-width:88%;padding:12px 15px;border-radius:16px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#ead9c5;margin-left:auto}.assistant{background:#f2eadc}.chatrow{display:flex;gap:10px;margin-top:12px}.chatrow textarea{min-height:54px;max-height:130px;border:1px solid var(--line);border-radius:16px;padding:12px;background:white}
+footer{max-width:1120px;margin:auto;padding:0 22px 35px;color:var(--muted);font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.panel{min-height:240px}header{padding:18px}.tag{display:none}main{margin:12px auto}.hero{margin-top:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">QUILL</div><div class="tag">YOUR IDEAS. INTELLIGENTLY.</div></header>
+<main>
+<section class="hero"><div class="eyebrow">MEET YOUR AI</div><h1>Better words,<br><span class="italic">brighter ideas.</span></h1><div class="sub">Your own AI assistant for writing, learning, creating, and chatting.</div></section>
+<div class="tabs" role="tablist">
+<button class="tab active" data-mode="chat">Chat with Quill</button>
+<button class="tab" data-mode="improve">Improve</button><button class="tab" data-mode="grammar">Fix grammar</button>
+<button class="tab" data-mode="summarize">Summarize</button><button class="tab" data-mode="shorten">Shorten</button>
+<button class="tab" data-mode="friendly">Friendlier</button><button class="tab" data-mode="formal">More formal</button>
+<button class="tab" data-mode="translate">Translate</button>
+</div>
+<section id="writing" class="grid">
+<div class="panel"><div class="label">YOUR TEXT</div><textarea id="input" placeholder="Paste or type something here..."></textarea>
+<div class="actions"><button class="primary" id="run">✨ Generate</button><select id="language" aria-label="Translation language"><option>English</option><option>Filipino</option><option>Spanish</option><option>French</option><option>Japanese</option><option>Korean</option><option>Chinese</option></select></div>
+</div>
+<div class="panel"><div class="label">QUILL'S RESULT</div><div id="result">Your result will appear here.</div><div class="actions"><button class="secondary" id="copy">Copy result</button><button class="secondary" id="clear">Clear</button></div></div>
+</section>
+<section id="chat" class="panel chatbox" hidden>
+<div class="label">QUILL AI CHAT</div><div class="messages" id="messages"><div class="msg assistant">Hi! I'm Quill AI. Ask me anything, or tell me what you'd like to create. 🌿</div></div>
+<div class="chatrow"><textarea id="chatInput" placeholder="Message Quill AI..." rows="1"></textarea><button class="primary" id="send">Send</button></div>
+</section>
+<div class="status" id="status">Ready. Connect your secure AI server to start.</div>
+</main>
+<footer>Quill AI is an independent project. AI replies require a configured server and may occasionally be inaccurate. Do not enter passwords or private information.</footer>
+<script>
+let mode='chat';
+const tabs=[...document.querySelectorAll('.tab')], writing=document.getElementById('writing'), chat=document.getElementById('chat');
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');mode=t.dataset.mode;const isChat=mode==='chat';writing.hidden=isChat;chat.hidden=!isChat;document.getElementById('status').textContent=isChat?'Chat with Quill AI.':'Choose a writing tool and enter your text.';}));
+const statusEl=document.getElementById('status');
+async function askAI(messages, task){
+  statusEl.textContent='Quill is thinking...';
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,task})});
+    if(!res.ok){let msg='AI server error ('+res.status+').';try{msg=(await res.json()).error||msg}catch{}throw new Error(msg)}
+    const data=await res.json();statusEl.textContent='Done.';return data.reply;
+  }catch(e){statusEl.textContent=e.message.includes('Failed to fetch')?'Cannot reach the AI server. Start the server or host this app with its backend.':e.message;return null}
+}
+document.getElementById('run').onclick=async()=>{
+ const text=document.getElementById('input').value.trim();if(!text){statusEl.textContent='Please enter some text first.';return}
+ const tasks={improve:'Improve the writing while preserving its meaning.',grammar:'Correct grammar, spelling, and punctuation.',summarize:'Summarize the text clearly.',shorten:'Make the text shorter while preserving key points.',friendly:'Rewrite in a warm, friendly tone.',formal:'Rewrite in a professional, formal tone.',translate:'Translate the text into '+document.getElementById('language').value+'.'};
+ const reply=await askAI([{role:'user',content:text}],tasks[mode]||tasks.improve);if(reply)document.getElementById('result').textContent=reply;
+};
+document.getElementById('copy').onclick=async()=>{const s=document.getElementById('result').textContent;try{await navigator.clipboard.writeText(s);statusEl.textContent='Copied!'}catch{statusEl.textContent='Copy is unavailable in this browser.'}};
+document.getElementById('clear').onclick=()=>{document.getElementById('input').value='';document.getElementById('result').textContent='Your result will appear here.'};
+function addMessage(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;const m=document.getElementById('messages');m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
+async function send(){const box=document.getElementById('chatInput'),text=box.value.trim();if(!text)return;box.value='';addMessage(text,'user');const pending=addMessage('Thinking...','assistant');const history=[...document.querySelectorAll('#messages .msg')].slice(-12,-1).map(el=>({role:el.classList.contains('user')?'user':'assistant',content:el.textContent}));const reply=await askAI([...history,{role:'user',content:text}],'You are Quill AI, a helpful, friendly general-purpose assistant. Be clear and safe.');pending.textContent=reply||'Sorry, I could not get a reply. Please check the server setup and try again.'}
+document.getElementById('send').onclick=send;document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body></html>
