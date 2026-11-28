@@ -13,9 +13,15 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { message } = req.body || {};
+    const { messages, message } = req.body || {};
 
-    if (!message) {
+    const input = Array.isArray(messages)
+      ? messages
+      : message
+        ? message
+        : null;
+
+    if (!input || (Array.isArray(input) && input.length === 0)) {
       return res.status(400).json({
         error: "Please enter a message"
       });
@@ -23,12 +29,13 @@ module.exports = async (req, res) => {
 
     const response = await client.responses.create({
       model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-      input: message
+      input
     });
 
     return res.status(200).json({
       reply: response.output_text
     });
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({
