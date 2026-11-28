@@ -5,7 +5,7 @@ const path = require('path');
 require('dotenv').config();
 const app = express();
 app.use(express.json({limit:'1mb'}));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 app.post('/api/chat', async (req,res) => {
   try {
